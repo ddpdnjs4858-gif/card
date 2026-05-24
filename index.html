@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김예원 | 웹 명함</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --bg-accent: #e7efe9;
+      --card: rgba(255, 255, 255, 0.82);
+      --card-border: rgba(28, 36, 45, 0.08);
+      --text: #1f2933;
+      --muted: #65727f;
+      --accent: #4b6b57;
+      --accent-2: #d9a66b;
+      --shadow: 0 24px 60px rgba(31, 41, 51, 0.12);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(217, 166, 107, 0.22), transparent 30%),
+        radial-gradient(circle at 85% 10%, rgba(75, 107, 87, 0.16), transparent 28%),
+        linear-gradient(135deg, var(--bg), var(--bg-accent));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.26), transparent 30%),
+        radial-gradient(circle at 20% 80%, rgba(75, 107, 87, 0.08), transparent 22%);
+      filter: blur(0.5px);
+    }
+
+    .card {
+      width: min(1040px, 100%);
+      min-height: 640px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 28px;
+      padding: 32px;
+      border: 1px solid var(--card-border);
+      border-radius: calc(var(--radius) + 6px);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      position: relative;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: transform 700ms ease, opacity 700ms ease;
+    }
+
+    .card.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border: 1px solid rgba(31, 41, 51, 0.05);
+      border-radius: calc(var(--radius) + 2px);
+      pointer-events: none;
+    }
+
+    .content,
+    .visual {
+      position: relative;
+      z-index: 1;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 8px 8px 8px 6px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(75, 107, 87, 0.1);
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 6px rgba(217, 166, 107, 0.2);
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .role {
+      display: inline-flex;
+      width: fit-content;
+      margin-bottom: 18px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(31, 41, 51, 0.06);
+      color: var(--muted);
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .tagline {
+      max-width: 26rem;
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1.7;
+    }
+
+    .tagline strong {
+      color: var(--accent);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: auto;
+    }
+
+    .meta {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(31, 41, 51, 0.06);
+    }
+
+    .meta-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .meta-value,
+    .meta-link {
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .meta-link {
+      text-decoration: none;
+    }
+
+    .meta-link:hover {
+      color: var(--accent);
+    }
+
+    .visual {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 20px;
+      padding: 8px;
+    }
+
+    .portrait-shell {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 440px;
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, rgba(75, 107, 87, 0.12), rgba(217, 166, 107, 0.08)),
+        radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.4));
+      border: 1px solid rgba(31, 41, 51, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portrait-shell::before,
+    .portrait-shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(4px);
+      opacity: 0.7;
+    }
+
+    .portrait-shell::before {
+      width: 160px;
+      height: 160px;
+      background: rgba(75, 107, 87, 0.12);
+      top: -28px;
+      right: -18px;
+    }
+
+    .portrait-shell::after {
+      width: 220px;
+      height: 220px;
+      background: rgba(217, 166, 107, 0.18);
+      bottom: -80px;
+      left: -60px;
+    }
+
+    .portrait {
+      width: min(100%, 360px);
+      aspect-ratio: 1 / 1.15;
+      transform: translateY(6px);
+      animation: float 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 18px 30px rgba(31, 41, 51, 0.15));
+    }
+
+    .portrait-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(31, 41, 51, 0.06);
+    }
+
+    .caption-title {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .caption-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(75, 107, 87, 0.1);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(31, 41, 51, 0.08);
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .action:hover {
+      transform: translateY(-2px);
+      border-color: rgba(75, 107, 87, 0.22);
+      box-shadow: 0 12px 24px rgba(31, 41, 51, 0.08);
+    }
+
+    .icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(75, 107, 87, 0.12);
+      color: var(--accent);
+      font-size: 1rem;
+      flex: none;
+    }
+
+    .fine-print {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(6px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        padding: 16px;
+      }
+
+      .card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 20px;
+      }
+
+      .content {
+        order: 2;
+      }
+
+      .visual {
+        order: 1;
+      }
+
+      .portrait-shell {
+        min-height: 360px;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        border-radius: 24px;
+      }
+
+      .content,
+      .visual {
+        padding: 0;
+      }
+
+      h1 {
+        margin-top: 10px;
+      }
+
+      .portrait-caption {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .action {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="card" id="card">
+    <section class="content" aria-label="소개 정보">
+      <div>
+        <div class="eyebrow">Web Business Card</div>
+        <h1>김예원</h1>
+        <div class="role">백수</div>
+        <p class="tagline">
+          지금은 <strong>잠깐 쉬는 중</strong>이지만, 센스와 취향은 쉬지 않는
+          김예원입니다. 가볍게 웃기고, 은근히 기억에 남는 사람이 되고 싶어요.
+        </p>
+      </div>
+
+      <div>
+        <div class="meta-grid">
+          <div class="meta">
+            <span class="meta-label">Email</span>
+            <a class="meta-link" href="mailto:dpdnjs4858@naver.com">dpdnjs4858@naver.com</a>
+          </div>
+          <div class="meta">
+            <span class="meta-label">Phone</span>
+            <a class="meta-link" href="tel:01020171303">010-2017-1303</a>
+          </div>
+          <div class="meta">
+            <span class="meta-label">Status</span>
+            <div class="meta-value">새로운 기회를 기다리는 중</div>
+          </div>
+          <div class="meta">
+            <span class="meta-label">Style</span>
+            <div class="meta-value">미니멀, 위트, 깔끔함</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="visual" aria-label="캐릭터 아바타">
+      <div class="portrait-shell">
+        <svg class="portrait" viewBox="0 0 420 480" role="img" aria-label="김예원의 캐릭터 얼굴">
+          <defs>
+            <linearGradient id="hair" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2f241f" />
+              <stop offset="55%" stop-color="#554038" />
+              <stop offset="100%" stop-color="#7b5f54" />
+            </linearGradient>
+            <linearGradient id="skin" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f6dcc9" />
+              <stop offset="100%" stop-color="#e9c1ab" />
+            </linearGradient>
+            <linearGradient id="shirt" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#eef4ee" />
+              <stop offset="100%" stop-color="#bfd0c4" />
+            </linearGradient>
+          </defs>
+
+          <ellipse cx="210" cy="432" rx="122" ry="25" fill="rgba(31,41,51,0.12)" />
+
+          <path d="M124 298c18-33 45-55 69-61 10-2 20-3 17-3s7 1 17 3c24 6 51 28 69 61l35 64H89z" fill="url(#shirt)" />
+
+          <path d="M123 128c14-28 41-49 74-57 33-8 72-2 100 18 31 22 49 56 50 95 1 30-7 58-18 78-6 11-8 24-8 37v20c0 11-5 22-14 27-17 10-47 19-82 19s-65-9-82-19c-9-5-14-16-14-27v-20c0-13-2-26-8-37-11-20-19-48-18-78 1-17 5-32 10-56z" fill="url(#hair)"/>
+
+          <path d="M137 132c14-36 48-64 84-64 38 0 72 26 87 62 8 19 10 43 6 66-3 18-10 35-19 47-10 14-17 30-19 48l-1 7c-22 12-48 18-56 18s-34-6-56-18l-1-7c-2-18-9-34-19-48-9-12-16-29-19-47-4-22-3-43 3-64z" fill="url(#hair)"/>
+
+          <path d="M155 108c10-10 26-17 45-20 19-3 39-1 55 5 17 7 30 17 39 30" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="10" stroke-linecap="round" />
+
+          <path d="M145 178c0-48 29-88 65-88s65 40 65 88c0 43-9 80-24 102-11 15-25 24-41 24s-30-9-41-24c-15-22-24-59-24-102z" fill="url(#skin)" />
+
+          <path d="M153 154c10-22 30-35 57-35s47 13 57 35c4 8 6 18 7 28 1 14-1 28-7 39-3 6-8 10-14 10-6 0-11-3-14-9-7-13-18-22-29-22s-22 9-29 22c-3 6-8 9-14 9-6 0-11-4-14-10-6-11-8-25-7-39 1-10 3-20 7-28z" fill="rgba(255,255,255,0.12)" />
+
+          <ellipse cx="176" cy="198" rx="10" ry="12" fill="#2a201d" />
+          <ellipse cx="244" cy="198" rx="10" ry="12" fill="#2a201d" />
+          <circle cx="179" cy="195" r="3" fill="#ffffff" />
+          <circle cx="247" cy="195" r="3" fill="#ffffff" />
+
+          <path d="M188 229c12 11 32 11 44 0" fill="none" stroke="#c67772" stroke-width="5" stroke-linecap="round" />
+          <path d="M196 212c5 5 23 5 28 0" fill="none" stroke="#b37a6b" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+
+          <ellipse cx="146" cy="228" rx="15" ry="10" fill="rgba(226, 141, 145, 0.22)" />
+          <ellipse cx="274" cy="228" rx="15" ry="10" fill="rgba(226, 141, 145, 0.22)" />
+
+          <path d="M161 171c9-8 20-12 34-12" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7" stroke-linecap="round" />
+          <path d="M265 171c-9-8-20-12-34-12" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7" stroke-linecap="round" />
+
+          <path d="M124 171c1-41 13-83 34-115 17-25 39-39 52-39s35 14 52 39c21 32 33 74 34 115-12-18-28-30-42-39-9-6-19-10-30-10s-21 4-30 10c-14 9-30 21-42 39z" fill="url(#hair)" opacity="0.96" />
+          <path d="M121 213c-6 20-7 47-4 73 2 21 7 43 16 60 5 10 14 18 25 22 10 4 22 8 32 8" fill="none" stroke="url(#hair)" stroke-width="28" stroke-linecap="round" />
+          <path d="M299 213c6 20 7 47 4 73-2 21-7 43-16 60-5 10-14 18-25 22-10 4-22 8-32 8" fill="none" stroke="url(#hair)" stroke-width="28" stroke-linecap="round" />
+          <path d="M140 120c15-28 42-48 70-48 29 0 56 20 71 48 8 15 11 31 11 48-11-11-24-17-39-22-11-4-22-10-32-10s-21 6-32 10c-15 5-28 11-39 22 0-17 3-33 10-48z" fill="url(#hair)" />
+          <path d="M153 116c11-7 24-11 37-12 13-1 26 1 38 6" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" stroke-linecap="round" />
+          <path d="M140 146c6-11 16-18 28-24 12-6 25-9 39-9s27 3 39 9c12 6 22 13 28 24" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8" stroke-linecap="round" />
+          <path d="M141 319c14 12 35 18 69 18s55-6 69-18" fill="none" stroke="rgba(31,41,51,0.07)" stroke-width="5" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="portrait-caption">
+        <div>
+          <p class="caption-title">김예원</p>
+          <p class="caption-note">긴머리로 조금 더 사랑스럽고 부드러운 분위기.</p>
+        </div>
+        <div class="pill">Contact Ready</div>
+      </div>
+
+      <div class="contact-actions" aria-label="연락처 버튼">
+        <a class="action" href="mailto:dpdnjs4858@naver.com">
+          <span class="icon">✉</span>
+          이메일 보내기
+        </a>
+        <a class="action" href="tel:01020171303">
+          <span class="icon">☎</span>
+          전화 걸기
+        </a>
+      </div>
+
+      <p class="fine-print">
+        캐릭터는 실제 사진이 아니라 SVG로 직접 그린 아바타입니다.
+      </p>
+    </aside>
+  </main>
+
+  <script>
+    const card = document.getElementById("card");
+
+    requestAnimationFrame(() => {
+      card.classList.add("is-visible");
+    });
+  </script>
+</body>
+</html>
